@@ -1,9 +1,7 @@
 # NJK
 
-[Open the demo](https://alphaagencydubai.github.io/NJK/)
+[Live demo](https://alphaagencydubai.github.io/NJK/) by Alpha Agency for Nima Jahanpour.
 
-An installable English practice demo by Alpha Agency for Nima Jahanpour. Sample lessons are independently written. Coach details come from the supplied @njk.media profile.
+English and Persian (RTL) PWA. Serve over HTTPS or localhost. Increment the service worker cache version when changing assets.
 
-Serve this folder over HTTPS or localhost. No build or API keys required. Increment the cache version in sw.js whenever assets change. The new worker activates after existing tabs close.
-
-Progress and the current writing draft use browser local storage. Recordings use temporary object URLs and are discarded when leaving the exercise. No account, uploads, bookings or automated grading. Font licenses are included.
+Courses and Tehran time slots are illustrative. Preferences, saved courses and one demo reservation are local to the browser. No calendar sync, account or outbound booking requests. Coach credentials come from the supplied Instagram profile. Font licenses included.

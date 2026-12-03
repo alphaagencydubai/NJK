@@ -1,30 +1,37 @@
-const cacheName = "NJK-shell-1";
+const cacheName = "NJK-shell-2";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
       .open(cacheName)
       .then((c) =>
-        c.addAll([
-          "./",
-          "index.html",
-          "app.js",
-          "style.css",
-          "mic.svg",
-          "portrait.jpg",
-          "dmsans.woff2",
-          "fraunces.woff2",
-          "192.png",
-          "512.png",
-          "180.png",
-          "manifest.webmanifest",
-        ]),
-      ),
+        c.addAll(
+          [
+            "./",
+            "index.html",
+            "app.js?v=2",
+            "style.css?v=2",
+            "portrait.jpg",
+            "dmsans.woff2",
+            "fa.woff2",
+            "192.png",
+            "512.png",
+            "180.png",
+            "manifest.webmanifest",
+          ].map((path) => new Request(path, { cache: "reload" })),
+        ),
+      )
+      .then(() => self.skipWaiting()),
   ),
 );
+let migrating = false;
 self.addEventListener("activate", (e) =>
   e.waitUntil(
     caches
       .keys()
+      .then((keys) => {
+        migrating = keys.includes("NJK-shell-1");
+        return keys;
+      })
       .then((keys) =>
         Promise.all(
           keys
@@ -32,7 +39,13 @@ self.addEventListener("activate", (e) =>
             .map((k) => caches.delete(k)),
         ),
       )
-      .then(() => self.clients.claim()),
+      .then(() => self.clients.claim())
+      .then(async () => {
+        if (migrating)
+          for (const client of await self.clients.matchAll({ type: "window" }))
+            if (client.url.startsWith(self.registration.scope))
+              client.navigate(client.url).catch(() => {});
+      }),
   ),
 );
 self.addEventListener("fetch", (e) => {
