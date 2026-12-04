@@ -1,4 +1,4 @@
-const cacheName = "NJK-shell-2";
+const cacheName = "NJK-shell-3";
 self.addEventListener("install", (e) =>
   e.waitUntil(
     caches
@@ -8,9 +8,12 @@ self.addEventListener("install", (e) =>
           [
             "./",
             "index.html",
-            "app.js?v=2",
-            "style.css?v=2",
+            "app.js?v=3",
+            "style.css?v=3",
             "portrait.jpg",
+            "alpha.svg",
+            "london.jpg",
+            "courses.jpg",
             "dmsans.woff2",
             "fa.woff2",
             "192.png",
@@ -29,7 +32,8 @@ self.addEventListener("activate", (e) =>
     caches
       .keys()
       .then((keys) => {
-        migrating = keys.includes("NJK-shell-1");
+        migrating =
+          keys.includes("NJK-shell-1") || keys.includes("NJK-shell-2");
         return keys;
       })
       .then((keys) =>

@@ -112,14 +112,14 @@ function show(title, body) {
 }
 function courseRow(i) {
   const [title, meta] = catalog()[i];
-  return `<button class="row item" onclick="detail(${i})"><span><span class="title">${title}</span><small>${meta}</small></span>${icon("arrow")}</button>`;
+  return `<button class="row item" onclick="detail(${i})">${artwork(i)}<span><span class="title">${title}</span><small>${meta}</small></span>${icon("arrow")}</button>`;
 }
 function detail(i) {
   const [title, meta, intro, ...topics] = catalog()[i],
     saved = state.saved.includes(i);
   show(
     title,
-    `<small>${meta}</small><p>${intro}</p><ul>${topics.map((x) => "<li>" + x + "</li>").join("")}</ul><div class="actions">${cta()}<button class="secondary" id="keep">${saved ? t("Unsave", "حذف از ذخیره‌ها") : t("Save course", "ذخیره دوره")}</button></div>`,
+    `${artwork(i)}<small>${t("Sample course", "دوره نمونه")} · ${meta}</small><p>${intro}</p><ul>${topics.map((x) => "<li>" + x + "</li>").join("")}</ul><div class="actions">${cta()}<button class="secondary" id="keep">${saved ? t("Unsave", "حذف از ذخیره‌ها") : t("Save course", "ذخیره دوره")}</button></div>`,
   );
   $("#keep").onclick = () => {
     state.saved = saved
@@ -130,21 +130,43 @@ function detail(i) {
     detail(i);
   };
 }
+const artwork = (i) => `<span aria-hidden="true" class="art art${i}"></span>`;
+function covers() {
+  return `<div class="covers">${catalog()
+    .map(
+      ([name, meta], i) =>
+        `<button class="cover" onclick="detail(${i})">${artwork(i)}<strong>${name}</strong><small>${meta}</small></button>`,
+    )
+    .join("")}</div>`;
+}
+const bookingAction = () =>
+  state.booking ? t("View reservation", "مشاهده رزرو") : book();
 function home() {
-  return `<div class="home">${portrait}<h1>${coach()}</h1><p>${role()}</p><div class="actions">${cta()}<a class="secondary" href="#courses">${t("Explore courses", "مشاهده دوره‌ها")}</a></div></div>`;
+  return `<div class="landing">
+ <div class="banner"><div class="scene"></div>
+ <h1>${t("English<br>with Nima.", "انگلیسی<br>با نیما")}</h1>
+ <a href="#consultation" class="primary">${bookingAction()} ${icon("arrow")}</a></div>
+ <a href="#profile" class="byline row">${portrait}<span><strong>${coach()}</strong><small>${role()}</small></span><span class="more">${t("Meet Nima", "درباره نیما")} ${icon("arrow")}</span></a>
+ <div class="row shelf"><h2>${t("Explore courses", "دوره‌های آموزشی")}</h2><a class="more" href="#courses">${t("View all", "همه دوره‌ها")} ${icon("arrow")}</a></div>
+ ${covers()}</div>`;
 }
 function courses() {
-  return `<h1>${t("Courses", "دوره‌ها")}</h1><p class="intro">${t("Sample courses. Select one to see the outline.", "برای دیدن سرفصل‌ها، یکی از دوره‌های نمونه را انتخاب کنید.")}</p>${catalog()
-    .map((_, i) => courseRow(i))
-    .join("")}`;
+  return `<div class="library"><h1>${t("Courses", "دوره‌ها")}</h1><p class="intro">${t("Choose a sample course to see what you’ll learn.", "برای دیدن سرفصل‌ها یکی از دوره‌های نمونه را انتخاب کنید.")}</p>${covers()}</div>`;
 }
 function profile() {
-  return `<h1>${t("Profile", "پروفایل")}</h1><div class="bio row">${portrait}<div><h2>${coach()}</h2><p>${role()}</p></div></div><p>${t("Nima lists IDP instructor certification, an Academic IELTS score of 8.5 and work as a simultaneous interpreter on his Instagram profile.", "نیما در صفحه اینستاگرامش به گواهی تدریس آیلتس از IDP، نمره ۸٫۵ آیلتس آکادمیک و فعالیت به‌عنوان مترجم هم‌زمان اشاره کرده است.")}</p>
- <div class="social"><a href="https://www.instagram.com/njk.media/" target="_blank" rel="noopener">${t("Instagram", "اینستاگرام")} ↗</a><a href="https://t.me/Power_Talks" target="_blank" rel="noopener">${t("Telegram", "تلگرام")} ↗</a></div>
- <section><h3>${t("My consultation", "مشاوره من")}</h3>${state.booking ? summary() : '<a class="link" href="#consultation">' + book() + "</a>"}</section>
- <section><h3>${t("My saved courses", "دوره‌های ذخیره‌شده من")}</h3>${state.saved.map(courseRow).join("") || `<a class="link" href="#courses">${t("Browse courses", "مشاهده دوره‌ها")}</a>`}</section>`;
+  return `<div class="profile">
+ <div class="backdrop"></div>
+ <div class="identity">${portrait}
+ <div class="social">
+ <a aria-label="${t("Instagram", "اینستاگرام")}" href="https://www.instagram.com/njk.media/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5"/></svg></a>
+ <a aria-label="${t("Telegram", "تلگرام")}" href="https://t.me/Power_Talks" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 11L22 3l-4 18-8-6 7-7-10 6Z"/></svg></a>
+ </div></div>
+ <h1>${coach()}</h1><p>${t("English coach & simultaneous interpreter", "مدرس زبان انگلیسی و مترجم هم‌زمان")}</p>
+ <div class="credentials"><div><b>${t("8.5", "۸٫۵")}</b><small>${t("Academic IELTS score", "نمره آیلتس آکادمیک")}</small></div><div><b>IDP</b><small>${t("Certified IELTS instructor", "گواهی تدریس آیلتس")}</small></div></div>
+ <small>${t("Source ·", "منبع ·")} <bdi>@njk.media</bdi></small>
+ <section><h2>${t("My consultation", "مشاوره من")}</h2>${state.booking ? summary() : `<p>${session()}</p>${cta()}`}</section>
+ <section><h2>${t("Saved courses", "دوره‌های ذخیره‌شده")}</h2>${state.saved.map(courseRow).join("") || `<a class="more" href="#courses">${t("Explore courses", "مشاهده دوره‌ها")} ${icon("arrow")}</a>`}</section></div>`;
 }
-
 const zone = "Asia/Tehran";
 const date = (ms, opts) =>
   new Intl.DateTimeFormat(t("en-GB", "fa-IR"), {
@@ -259,6 +281,7 @@ function render() {
   lang.innerHTML = icon("globe") + t("فارسی", "English");
   install.title = t("Install NJK", "نصب NJK");
   install.setAttribute("aria-label", install.title);
+  $("nav").style.setProperty("--tab", state.fa ? 3 - page : page);
   $("nav").innerHTML = ids
     .map(
       (id, i) =>
